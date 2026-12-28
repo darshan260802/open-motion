@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Liquid lens</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>#stage{color:#fff}#bg{width:100%;height:100%}
+#app{left:90px;top:210px;width:900px;height:1500px}
+#disc{width:760px;height:760px;left:70px;top:20px;border-radius:72px;overflow:hidden;box-shadow:0 50px 110px #2b024655}#disc canvas{width:100%;height:100%}
+#h1{left:70px;top:840px;font-size:84px}#h2{left:70px;top:944px;font-size:44px;font-weight:500;opacity:.75}
+#tr{left:70px;top:1070px;width:760px;height:18px;border-radius:9px;background:#ffffff40}#fi{height:100%;border-radius:9px;background:#fff}
+.tm{top:1112px;font-size:32px;opacity:.8}.pl{fill:#fff}
+#line{font-size:200px;text-align:center;line-height:.98;width:1000px}#drop{left:0;top:0;z-index:20}</style>
+<div id="stage"><canvas id="bg" class="fill"></canvas>
+<div id="app" class="abs"><div id="disc" class="abs"><canvas id="art"></canvas></div><div id="h1" class="abs">Slow tide</div><div id="h2" class="abs">Evening breathing</div><div id="tr" class="abs"><div id="fi"></div></div><div class="abs mono tm" style="left:70px" id="t1">0:00</div><div class="abs mono tm" style="right:70px">4:00</div>
+<svg class="abs" style="left:120px;top:1230px" width="660" height="200" viewBox="0 0 660 200"><g class="pl"><path d="M112 60v80L56 100zM56 60v80L0 100z"/><path d="M548 60v80l56-40zM604 60v80l56-40z"/></g><path id="play" class="pl" d="M290 36v128l110-64z"/><g id="pause" class="pl"><rect x="284" y="36" width="36" height="128" rx="12"/><rect x="344" y="36" width="36" height="128" rx="12"/></g></svg></div>
+<div id="line" class="mid">Take a<br>breath.</div><div id="drop" class="abs"></div></div>
+<script>
+const F=Film({w:1080,h:1920,dur:9,bpm:84}),b=F.beat;F.music({mood:'calm',gain:.9});
+const G=`vec3 pal(vec2 p,float t){return aurora(p,t,vec3(1.,.42,.22),vec3(.93,.12,.48),vec3(.36,.12,.62));}`;
+F.shader('#bg',G+`void main(){vec2 p=gl_FragCoord.xy/u_res.x;gl_FragColor=vec4(pal(p*1.1,u_t*1.6)+dither(),1.);}`,{scale:.25});
+F.shader('#art',`void main(){vec2 p=gl_FragCoord.xy/u_res.x;float w=.36+.035*sin(p.x*7.+u_t*1.4)+.02*sin(p.x*15.-u_t*2.);vec3 c=mix(vec3(1.,.66,.25),vec3(.98,.25,.4),p.y);float d=length(p-vec2(.5,.55+.03*sin(u_t*1.2)));vec3 sun=mix(vec3(1.,.93,.6),vec3(1.,.5,.16),smoothstep(.0,.26,d+.15*(.55-p.y)));c=mix(c,sun,smoothstep(.255,.247,d));c+=vec3(1.,.7,.3)*.25*exp(-d*5.);vec3 sea=mix(vec3(.95,.22,.42),vec3(.42,.08,.5),1.-p.y/.36);float gl=exp(-abs(p.x-.5+.02*sin(p.y*60.+u_t*4.))*9.);sea+=vec3(1.,.6,.3)*gl*.55*(.6+.4*sin(p.y*90.-u_t*5.));c=mix(sea,c,smoothstep(w-.004,w+.004,p.y));gl_FragColor=vec4(c,1.);}`,{scale:1});
+const S=460;F.lens('#drop',{size:S});
+const A=b(3),P=b(5),T=b(7),Z=b(10);
+// path of the drop: centre x, y, scale
+const pos=(t,d,x,y,s,e='inOut')=>F.to('#drop',t,d,{x:x-S/2,y:y-S/2,s},e);
+F.set('#drop',0,{x:540-S/2,y:-400,s:.8});pos(.1,1.1,540,1390,1,F.E.spring(.25));F.cue(.35,'drop',.8);
+F.each(F.split('#line','words'),.05,.12,1,{o:[0,1],y:[60,0],blur:[20,0]});
+F.add('#drop',t=>{const k=Math.sin(t*3.1)*.018;return{sx:1+k,sy:1-k}});
+F.to('#line',A-.3,.5,{o:0,blur:26,s:1.12},'in');
+F.to('#app',A-.25,1,{o:[0,1],y:[220,0],s:[.92,1],blur:[24,0]},'soft').cue(A-.3,'whoosh-soft',.6);
+pos(A-.3,.9,700,600,.8);pos(P-.7,.62,542,1540,.82);
+F.to('#drop',P-.06,.09,{s:.7}).to('#drop',P+.03,.6,{s:.82},'pop').cue(P,'tap',.8);
+F.show('#pause',P,1e9).show('#play',0,P).to('#pause',P,.4,{s:[.7,1]},'pop');F.$('#pause').style.transformOrigin='332px 100px';
+const p0=.06,p1=.72;pos(T-.65,.6,160+760*p0,1289,.36);F.cue(T-.1,'bubble',.6);
+F.to('#fi',P,T-P,{w:[0,760*p0]},'linear').to('#fi',T,b(2),{w:760*p1},'inOut');pos(T,b(2),160+760*p1,1289,.36);
+F.count('#t1',T,b(2),14,173,v=>{v=Math.round(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')},'inOut');
+// the drop grows until it swallows the screen
+pos(Z-.6,.9,540,960,1);F.to('#app',Z-.5,.6,{o:0,s:.8,blur:30},'in');F.cue(Z-.6,'whoosh',.5).cue(Z,'chime',.6);
+const E=document.createElement('div');E.className='mid';E.style.cssText='font-size:170px;z-index:10';E.textContent='Tidal';F.stage.append(E);F.to(E,Z,1,{o:[0,1],s:[.7,1],blur:[20,0]},'soft');F.to('#drop',Z+.5,1.4,{s:1.5},'soft');
+</script>

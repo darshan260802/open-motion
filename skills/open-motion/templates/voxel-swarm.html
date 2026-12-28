@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Voxel swarm</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>#stage{color:#fff}#v{width:100%;height:100%}#t{bottom:210px;font-size:150px;white-space:nowrap;text-align:center}.ln{bottom:230px;font-size:170px;white-space:nowrap}#dots{inset:0;background:radial-gradient(circle at 50% 44%,#ffffff40,transparent 55%)}</style>
+<div id="stage"><div id="dots" class="abs"></div><canvas id="v" class="fill"></canvas><div class="ln cx">Got an idea?</div><div class="ln cx">Launch it.</div><div class="ln cx">Get loved.</div></div>
+<script>
+const F=Film({w:1080,h:1920,dur:8.4,bpm:114,bg:'#ffb800'}),b=F.beat;F.music({mood:'bright',gain:.65});
+const bulb=F.pixels(['...yyyyy...','..ywwyyyy..','.ywwyyyyyy.','.ywyyyyyyy.','.yyyyyyyyy.','.yyyoyoyyy.','..yyyoyyy..','...yyoyy...','...yyoyy...','...ggggg...','...ddddd...','...ggggg...','....ddd....'],{y:'#fff3b0',w:'#ffffff',o:'#ff7a00',g:'#c8ccd8',d:'#8a90a3'},4);
+const rock=F.pixels(['.....r.....','....rrr....','...rrrrr...','...wwwww...','...wbbbw...','...wbcbw...','...wbbbw...','...wwwww...','...wwwww...','..rwwwwwr..','.rrwwwwwrr.','.rr.ddd.rr.','.r..ooo..r.','....oyo....','.....y.....'],{r:'#ff3b52',w:'#f6f7fb',b:'#22306b',c:'#6fd3ff',d:'#5a607a',o:'#ff8a00',y:'#ffe14a'},4);
+const heart=F.pixels(['..ppp.ppp..','.pwwpppppp.','ppwppppppp p'.replace(' ',''),'ppppppppppp','ppppppppppp','.ppppppppp.','..ppppppp..','...ppppp...','....ppp....','.....p.....'],{p:'#ff2f6d',w:'#ffd3e0'},4);
+// sort each shape bottom-up so cubes travel in readable streams
+for(const s of [bulb,rock,heart])s.sort((a,c)=>c.y-a.y||a.x-c.x);
+const A=b(4),B=b(9),d=1.15;
+F.to(F.stage,A,.12,{bg:['#ffb800','#2e3bff']},'linear').to(F.stage,B,.12,{bg:'#12b886'},'linear');
+const pop=(t,i)=>F.clamp(F.E.pop(F.clamp((t-.05-i*.0012)/.5)));
+F.voxels('#v',t=>{const jet=F.clamp((t-A-d)/.4)*F.clamp((B-.1-t)/.3);let L=t<A?bulb.map((q,i)=>({...q,s:q.s*pop(t,i)})):t<B?F.swarm(bulb,rock,F.clamp((t-A+.1)/d)):F.swarm(rock,heart,F.clamp((t-B+.1)/d));
+ if(jet>0){L=[...L];for(let i=0;i<34;i++){const u=(t*1.5+F.noise(i*7.3)*.5+.5+i*.13)%1;L.push({x:F.noise(i*3.1)*(1+u*3),y:7.6+u*9,z:F.noise(i*5.7)*(1+u*2),s:(1-u)*.95*jet,c:['#ff8a00','#ffe14a','#ffffff'][i%3]})}}return L},
+ t=>{const beat=1-((t/b(1))%1),k=t>B+d?1+.07*beat**3:1;return{x:540,y:t<A?800:800+Math.sin(t*2)*14,zoom:(t<A?60:t<B?55:62)*k,yaw:-.55+t*.42+F.E.inOut(F.clamp((t-A)/d))*6.283+F.E.inOut(F.clamp((t-B)/d))*6.283,pitch:.24+Math.sin(t*.9)*.07,persp:46}});
+[[.1,A],[A+.25,B],[B+.25,99]].forEach(([s,e],i)=>{const q=F.$$('.ln')[i],c=F.split(q);F.each(c,s,.028,.5,{y:[130,0],o:[0,1],r:[10,0]},'pop');if(e<99)F.to(q,e-.12,.2,{y:-60,o:0},'in')});
+F.cue(.05,'blocks',.8);for(const t of [A,B]){F.cue(t-.1,'whoosh',.6).cue(t+.03,'hit',.6);for(let i=0;i<6;i++)F.cue(t+.45+i*.09,'blocks',.35,.9+i*.09)}F.cue(B+d,'success',.5);
+</script>

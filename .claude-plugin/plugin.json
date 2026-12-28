@@ -1,0 +1,23 @@
+{
+  "name": "open-motion",
+  "displayName": "open-motion",
+  "version": "1.0.0",
+  "description": "Any kind of motion graphics from a prompt: explainers, charts, kinetic type, logo stings, loops, greetings, captions, ads. Written as code, rendered to MP4, GIF or transparent video on your own computer, with voice and sound.",
+  "author": {
+    "name": "Darshan Patel",
+    "url": "https://github.com/darshan260802"
+  },
+  "homepage": "https://github.com/darshan260802/open-motion",
+  "repository": "https://github.com/darshan260802/open-motion",
+  "license": "MIT",
+  "keywords": [
+    "motion-graphics",
+    "animation",
+    "video",
+    "explainer",
+    "kinetic-typography",
+    "gif",
+    "voice-over",
+    "data-visualization"
+  ]
+}

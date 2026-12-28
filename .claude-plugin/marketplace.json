@@ -1,0 +1,14 @@
+{
+  "name": "darshan-open-motion",
+  "owner": {
+    "name": "Darshan Patel"
+  },
+  "description": "open-motion: free motion graphics from a prompt.",
+  "plugins": [
+    {
+      "name": "open-motion",
+      "source": "./",
+      "description": "Any kind of motion graphics from a prompt, rendered on your own computer."
+    }
+  ]
+}

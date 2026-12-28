@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Silk phone</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>#stage{background:#5a0713;color:#fff}#silk{width:100%;height:100%}
+.scr{background:#fff;color:#141414}.im{height:54%;background:radial-gradient(circle at 50% 40%,#ffb98a,#e4532d 55%,#8d1c12);overflow:hidden}
+.btn{left:34px;right:34px;bottom:44px;height:92px;border-radius:46px;background:#141414;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center}
+#t{top:190px;width:1000px;text-align:center;font-size:150px;line-height:.98}#e{font-size:190px;text-align:center;line-height:.95;width:1000px}</style>
+<div id="stage"><canvas id="silk" class="fill"></canvas><div id="t" class="cx serif">Light that<br>follows you</div>
+<div class="fill" style="perspective:2600px"><div id="ph" class="phone" style="--pw:600px;left:240px;top:520px">
+<div class="screen scr"><div class="im"><canvas id="lamp" class="fill" style="width:100%;height:54%"></canvas></div><div style="padding:38px 36px"><div class="p" style="font-size:52px">Orbit lamp</div><div class="p" style="font-size:30px;font-weight:500;color:#777;margin-top:10px">Warms up at sunset</div><div class="p row" style="gap:16px;margin-top:34px"><i class="sw" style="background:#e4532d"></i><i class="sw" style="background:#f0c24b"></i><i class="sw" style="background:#2e5b52"></i></div><style>.sw{width:62px;height:62px;border-radius:50%}</style></div>
+<div id="btn" class="btn abs"><span id="b1">Add to bag</span><span id="b2" class="mid" style="white-space:nowrap">In your bag</span></div></div></div></div>
+<div id="e" class="mid serif">Orbit<div style="font-size:52px;margin-top:34px;font-family:OMDisplay;font-weight:500">From $89</div></div></div>
+<script>
+const F=Film({w:1080,h:1920,dur:9,bpm:96}),b=F.beat;F.music({mood:'pulse',gain:.7,drop:b(4)});
+const U=b(4),C=b(8),X=b(11);
+F.shader('#silk',`void main(){vec2 p=(gl_FragCoord.xy/u_res.x)*vec2(1.5,1.2);p=mat2(.86,.5,-.5,.86)*p;gl_FragColor=vec4(silk(p*1.15+vec2(0.,u_push*.6),u_t*1.25+u_push*1.4,vec3(.17,.0,.03),vec3(.74,.035,.09),vec3(1.,.55,.5))*u_dim+dither(),1.);}`,{scale:.4,uniforms:t=>({u_push:F.E.inOut(F.clamp((t-U+.5)/1.6)),u_dim:1})});
+F.canvas('#lamp',(c,t,W,H)=>{const y=H*.52+Math.sin(t*1.6)*6,g=c.createRadialGradient(W/2,y,20,W/2,y,260);g.addColorStop(0,'#fff3cfcc');g.addColorStop(1,'#fff3cf00');c.fillStyle=g;c.fillRect(0,0,W,H);c.lineWidth=20;c.strokeStyle='#fffaf0';c.shadowColor='#fff0c0';c.shadowBlur=50;c.beginPath();c.ellipse(W/2,y,122,122,0,0,7);c.stroke();c.shadowBlur=20;c.fillStyle='#fffaf0';c.beginPath();c.arc(W/2+Math.cos(t*2)*122,y+Math.sin(t*2)*122,26,0,7);c.fill()});
+const w=F.split('#t','words');F.each(w,.15,.13,1,{y:[70,0],o:[0,1],blur:[22,0]});F.cue(.1,'whoosh-soft',.5);
+F.to('#t',C-.5,.5,{o:0,blur:24,y:-60},'in');
+// the phone rises out of the cloth, turning to face us
+F.to('#ph',U-.55,1.5,{y:[1500,0],rx:[38,6],ry:[-34,-9],r:[9,-2]},F.E.spring(.08)).cue(U-.75,'whoosh-deep',.9).cue(U+.1,'thud',.5);
+F.add('#ph',t=>({y:Math.sin(t*1.3)*9,ry:Math.sin(t*.8)*3.5,rx:Math.cos(t*.7)*1.6}));
+F.each('.p',U+.35,.09,.6,{y:[36,0],o:[0,1]}).to('#btn',U+.6,.6,{y:[60,0],o:[0,1]},'pop');
+F.to('#ph',C-.55,.8,{s:1.42,y:-420,ry:0,rx:0,r:0},'inOut').cue(C-.5,'whoosh',.5);
+const K=C+.75;F.to('#btn',K,.07,{s:.95}).to('#btn',K+.07,.35,{s:1,bg:['#141414','#1f8a5b']},'pop').to('#b1',K+.05,.15,{o:0,y:-24}).to('#b2',K+.12,.3,{o:[0,1],y:[24,0]}).cue(K+.12,'success',.5);
+F.to('#ph',X-.45,.6,{y:1700,s:1.1,r:6},'in').cue(X-.4,'whoosh',.6);
+F.to('#e',X-.02,1,{o:[0,1],s:[.86,1],blur:[30,0]},'soft').cue(X,'boom',.55).cue(X+.1,'shimmer',.4);
+F.cursor([{t:0,x:1000,y:2100},{t:C+.1,x:980,y:2050},{t:K-.1,x:560,y:1500,click:1},{t:K+.9,x:900,y:2100}],{kind:'touch',size:110,parent:F.stage,hide:X});
+</script>

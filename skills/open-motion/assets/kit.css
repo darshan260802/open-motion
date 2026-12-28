@@ -1,0 +1,29 @@
+/* open-motion kit. MIT. Fonts: SIL OFL 1.1 (see fonts/). */
+@font-face{font-family:OMDisplay;src:url(fonts/InterDisplay-Medium.otf);font-weight:400 500}
+@font-face{font-family:OMDisplay;src:url(fonts/InterDisplay-SemiBold.otf);font-weight:600}
+@font-face{font-family:OMDisplay;src:url(fonts/InterDisplay-Bold.otf);font-weight:700 900}
+@font-face{font-family:OMSerif;src:url(fonts/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:OMSerif;src:url(fonts/InstrumentSerif-Italic.ttf);font-style:italic}
+@font-face{font-family:OMPoster;src:url(fonts/BigShoulders-Bold.ttf);font-weight:100 900}
+@font-face{font-family:OMMono;src:url(fonts/GeistMono-Regular.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#111}
+html:has(body.render),body.render{background:transparent}
+#stage{position:absolute;left:0;top:0;overflow:hidden;font-family:OMDisplay,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;transform-origin:0 0}
+#stage *{will-change:auto}
+.fill{position:absolute;inset:0}
+.abs{position:absolute}
+/* centring uses the separate "translate" property, so the kit's own transforms never fight it */
+.mid{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.cx{position:absolute;left:50%;translate:-50% 0}
+.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}
+.w{display:inline-block;white-space:pre}.c{display:inline-block;white-space:pre}
+.serif{font-family:OMSerif;font-weight:400;letter-spacing:-.01em}.poster{font-family:OMPoster;font-weight:800;letter-spacing:-.01em;line-height:.86}.mono{font-family:OMMono;font-weight:400;letter-spacing:0}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.mask{overflow:hidden;display:inline-block;vertical-align:top}
+/* generic phone: size it with --pw */
+.phone{--pw:420px;position:absolute;width:var(--pw);height:calc(var(--pw)*2.06);border-radius:calc(var(--pw)*.155);background:#0b0b0d;padding:calc(var(--pw)*.026);box-shadow:0 0 0 calc(var(--pw)*.006) #4a4a50,0 calc(var(--pw)*.12) calc(var(--pw)*.28) rgba(0,0,0,.45),inset 0 0 calc(var(--pw)*.01) #888}
+.phone>.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--pw)*.13);overflow:hidden;background:#fff}
+.phone>.screen:after{content:"";position:absolute;left:50%;top:calc(var(--pw)*.028);width:calc(var(--pw)*.27);height:calc(var(--pw)*.076);translate:-50% 0;border-radius:99px;background:#000;z-index:9}
+#om-ui{position:fixed;left:16px;right:16px;bottom:12px;display:flex;gap:12px;align-items:center;font:13px OMMono,monospace;color:#fff;z-index:99;background:#000a;padding:8px 12px;border-radius:10px}
+#om-ui input{flex:1}#om-ui button{all:unset;cursor:pointer;width:20px}

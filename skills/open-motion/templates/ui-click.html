@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>UI click</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>
+#stage{background:radial-gradient(circle at 50% 42%,#fff 0,#dfeaff 45%,#b9d2ff 100%)}
+#b{width:520px;height:150px;border-radius:75px;background:#1b2bff;color:#fff;box-shadow:0 34px 70px -18px #1b2bff88;overflow:hidden}
+#b>*{position:absolute}#lbl{font-size:58px}#ring{width:84px;height:84px}
+#card{left:52px;right:52px;top:52px;bottom:52px}#cover{width:190px;height:190px;border-radius:38px;background:conic-gradient(from 200deg,#ffd24a,#ff6a3d,#ff3d9a,#ffd24a)}
+#bar{left:0;right:0;bottom:64px;height:12px;border-radius:6px;background:#ffffff40}#fill{height:100%;width:0;border-radius:6px;background:#fff}
+#sw{width:340px;height:176px;border-radius:88px;background:#c5c9d4;box-shadow:inset 0 6px 14px #0002}#knob{left:14px;top:14px;width:148px;height:148px;border-radius:50%;background:#fff;box-shadow:0 10px 24px #0004}
+#say{font-size:132px;text-align:center;line-height:1;color:#0b1030;width:960px;top:47%}
+</style><div id="stage">
+<div id="sw" class="mid"><div id="knob" class="abs"></div></div>
+<div id="b" class="mid"><div id="lbl" class="mid">Publish</div>
+ <svg id="ring" class="mid" viewBox="0 0 84 84"><circle cx="42" cy="42" r="32" fill="none" stroke="#fff4" stroke-width="9"/><circle cx="42" cy="42" r="32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="70 300"/></svg>
+ <svg id="ok" class="mid" width="96" height="96" viewBox="0 0 96 96"><path id="okp" d="M22 50 L41 69 L75 30" pathLength="1" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1"/></svg>
+ <div id="card"><div id="cover" class="abs"></div><div class="abs" style="left:230px;top:34px;font-size:60px;white-space:nowrap">Autumn drop</div><div class="abs" style="left:230px;top:114px;font-size:36px;font-weight:500;opacity:.72;white-space:nowrap">Live on 3 channels</div>
+ <div id="bar" class="abs"><div id="fill"></div></div><div id="num" class="abs mono" style="right:0;bottom:0;font-size:32px">0</div><div class="abs mono" style="left:0;bottom:0;font-size:32px">views</div></div></div>
+<div id="say" class="mid">Done before<br>your coffee.</div></div>
+<script>
+const F=Film({w:1080,h:1350,dur:8.4,bpm:112}),b=F.beat,P=b(2),TG=b(8),END=b(11);
+F.music({mood:'bright',gain:.6,drop:b(4)});
+// 1 button arrives, cursor presses it
+F.to('#b',0,.6,{s:[.6,1],o:[0,1]},'pop').cue(.02,'pop',.5);
+F.to('#b',P,.07,{s:.94},'out').to('#b',P+.07,.4,{s:1},'pop');
+// 2 it becomes a loader, a tick, then the card
+F.to('#lbl',P+.05,.12,{o:0,blur:8}).to('#b',P+.08,.3,{w:[520,150]},'quick').show('#ring',P+.22,b(4)-.1).add('#ring',t=>({r:t*520}));
+F.to('#okp',b(4)-.1,.24,{dash:[0,1]}).show('#ok',b(4)-.1,b(4.7)).cue(b(4)-.08,'success',.55);
+F.to('#b',b(4.7),.55,{w:900,h:500,rad:[75,64]},F.E.spring(.2)).cue(b(4.7)-.12,'whoosh',.5);
+F.to('#card',b(4.7)+.16,.4,{o:[0,1],y:[34,0],blur:[10,0]}); F.to('#cover',b(4.7)+.12,.55,{s:[.5,1],r:[-14,0]},'pop');
+F.to('#fill',b(5.4),b(2.2),{w:[0,796]},'soft').count('#num',b(5.4),b(2.2),0,48200);
+// 3 the card shrinks into a switch
+F.to('#card',TG-.25,.16,{o:0}).to('#b',TG-.18,.36,{w:340,h:176,rad:88,bg:['#1b2bff','#c5c9d4']},'quick').show('#sw',TG+.16,END).show('#b',0,TG+.18).cue(TG-.16,'swipe',.5);
+const ON=b(9.5); F.to('#knob',ON,.34,{x:164},F.E.spring(.22)).to('#knob',ON,.12,{sx:1.16}).to('#knob',ON+.12,.25,{sx:1},'pop').to('#sw',ON,.2,{bg:['#c5c9d4','#12c26b']}).cue(ON,'toggle',.9);
+F.to('#sw',ON+.45,.3,{s:0,blur:[0,16]},'in');
+// 4 line
+const w=F.split('#say','words'); F.each(w,END-.12,.08,.6,{y:[90,0],o:[0,1],blur:[18,0]}).cue(END-.15,'whoosh-soft',.5).cue(END,'chime',.4); F.to('#say',END,2.2,{s:[1,1.04]},'linear');
+F.cursor([{t:0,x:930,y:1200},{t:P-.1,x:640,y:700,click:1},{t:b(4.6),x:850,y:1040},{t:ON-.1,x:560,y:690,click:1},{t:END,x:900,y:1120}],{size:84,hide:END-.1});
+</script>

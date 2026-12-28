@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Focus blur</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>
+#stage{background:#0d0d0f;color:#f3f3f1}
+#pane{width:1180px;height:820px;border-radius:34px;background:#17171a;border:1.5px solid #2a2a2f;box-shadow:0 60px 160px #000c}
+#pane .h{left:64px;top:58px;font-size:58px}.sub{left:64px;top:134px;font-size:26px;font-weight:500;color:#a6a6ae}
+.it{left:64px;right:64px;height:92px;border-radius:20px;padding:0 28px;gap:24px;font-size:33px;font-weight:500;display:flex;align-items:center;background:#1f1f23;letter-spacing:-.01em}
+.dot{width:16px;height:16px;border-radius:50%;background:#55555c;flex:none}.who{margin-left:auto;font-size:25px;color:#b0b0b8}
+#light{width:1500px;height:900px;left:210px;top:90px;background:radial-gradient(closest-side,#5b7cffaa,#5b7cff33 45%,transparent)}
+.big{font-size:150px;white-space:nowrap}
+</style><div id="stage"><div id="light" class="abs"></div>
+<div id="w" class="world fill"><div id="pane" class="mid"><div class="h abs">Tuesday inbox</div><div class="sub abs"><span id="n">62</span> unread</div></div></div>
+<div id="a" class="mid big">Sixty-two messages.</div><div id="z" class="mid big">Three need you.</div>
+<div id="logo" class="mid row" style="gap:34px"><svg width="130" height="130" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="28" fill="#5b7cff"/><path d="M28 52 L44 68 L74 34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" id="lp"/></svg><div style="font-size:130px">Siftbox</div></div></div>
+<script>
+const F=Film({w:1920,h:1080,dur:10,bpm:92}),b=F.beat,pane=F.$('#pane');F.music({mood:'calm',gain:.8});
+const rows=[['Can you approve the Q3 budget?','Ana',1],['Weekly digest: 14 updates','Newsbot',0],['Contract is ready to sign','Legal',1],['Lunch menu for Thursday','Office',0],['Customer is blocked on login','Support',1],['Your receipt','Billing',0]];
+const el=rows.map(([t,w,k],i)=>{const d=document.createElement('div');d.className='it abs';d.style.top=208+i*100+'px';d.innerHTML=`<span class="dot"></span>${t}<span class="who">${w}</span>`;pane.append(d);return d});
+const A=b(3),S=b(7),Z=b(10.5),L=b(12.5);
+// every change is a focus pull: the old picture goes soft while the new one comes sharp
+const pull=(out,inn,t,d=.5)=>{ if(out)F.to(out,t-d*.5,d,{blur:44,o:0,s:1.09},'inOut'); F.to(inn,t-d*.34,d*1.3,{blur:[44,0],o:[0,1],s:[.93,1]},'soft').cue(t-.3,'whoosh-soft',.45); };
+F.to('#a',.1,.9,{blur:[36,0],o:[0,1],s:[.94,1]},'soft');
+pull('#a','#pane',A);F.cue(A,'thud',.4);
+F.each(el,A+.1,.07,.6,{o:[0,1],y:[46,0]});
+// light picks three rows, the rest falls out of focus
+F.count('#n',S-.1,1.1,62,3,v=>Math.round(v),'inOut');
+let k=0;rows.forEach((r,i)=>{ if(r[2]){const t=S+k*.2;F.to(el[i],t,.35,{bg:['#1f1f23','#2b3563'],s:1.025}).to(el[i].firstChild,t,.3,{bg:['#55555c','#7d97ff'],s:1.4},'pop').cue(t,'ding',.28,[1,1.122,1.335][k]);F.to(el[i],S+.95,.6,{y:(k-i)*100+16},'inOut');k++} else F.to(el[i],S+.05,.5,{blur:16,o:0},'inOut') });
+F.to('#pane',S+.95,.6,{h:590},'inOut');
+F.cam('#w',[{x:960,y:540,z:1.02},{t:A,d:2.4,z:1.1,e:'soft'},{t:S+.8,d:1,x:960,y:545,z:1.36}],{drift:14});
+F.to('#light',A-.2,1.2,{o:[.15,.75]}).to('#light',S,.8,{x:-120,y:-60,s:1.25,o:1},'inOut').to('#light',L-.2,.8,{x:0,y:0,s:1.1,o:.8},'inOut');
+pull('#pane','#z',Z);F.cue(Z,'thud',.4);pull('#z','#logo',L+.1);F.to('#lp',L+.35,.4,{dash:[0,1]}).cue(L+.4,'chime',.55);
+</script>

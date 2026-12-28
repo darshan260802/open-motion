@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Scale story: an explainer</title>
+<link rel="stylesheet" href="../assets/kit.css"><script src="../assets/kit.js"></script>
+<style>#stage{background:#f5f1e8;color:#1c2430}#c{width:100%;height:100%}
+#n{left:120px;top:250px;font-size:300px;line-height:.9;letter-spacing:-.06em}#nl{left:130px;top:560px;font-size:52px;color:#5b6675}#h{left:126px;top:680px;font-size:104px;color:#d9482b;letter-spacing:-.04em;white-space:nowrap}
+#t{font-size:118px;text-align:center;line-height:1.05;width:1700px}#e{font-size:150px;text-align:center;color:#f5f1e8;line-height:1.02;width:1700px}</style>
+<div id="stage"><canvas id="c" class="fill"></canvas><div id="ui"><div id="n" class="abs">0</div><div id="nl" class="abs">folds</div><div id="h" class="abs"></div></div>
+<div id="t" class="mid">Fold a sheet of paper in half.<br>Then do it again.</div><div id="e" class="mid">42 folds reach the Moon.</div></div>
+<script>
+// Real numbers: paper is 0.1 mm thick and doubles with every fold, so its height is 0.0001 m x 2^n.
+const F=Film({w:1920,h:1080,dur:14,bpm:100}),{clamp,E}=F;F.music({mood:'calm',gain:.8});
+const A=2.6,B=11.2,TOP=42,height=n=>1e-4*2**n;
+// stops: the counter rests near things people can picture
+const stops=[[A,0],[A+.9,7,.6],[A+2.3,14,.8],[A+3.9,23,.9],[A+5.5,27,.7],[B-1.3,42,1.6]];
+const folds=t=>{let n=0;for(const [at,v,d=0] of stops){if(t<at-d)break;n=F.lerp(n,v,E.inOut(clamp((t-at+d)/(d||1))))}return n};
+const nice=m=>m<.01?(m*1000).toFixed(1)+' mm':m<1?(m*100).toFixed(m<.1?1:0)+' cm':m<1000?(m<10?m.toFixed(1):Math.round(m))+' m':Math.round(m/1000).toLocaleString('en-US')+' km';
+const P='#1c2430',R='#d9482b';
+// each reference: real size in metres, name, and a drawing in a box 1 high, standing on y = 0 (up is negative)
+const REF=[[.095,'A mug',(c)=>{c.fillRect(-.36,-1,.72,1);c.lineWidth=.12;c.beginPath();c.arc(.42,-.52,.24,-1.4,1.4);c.stroke()}],
+[1.7,'A person',c=>{c.beginPath();c.arc(0,-.9,.1,0,7);c.fill();c.beginPath();c.roundRect(-.15,-.77,.3,.42,.1);c.fill();c.fillRect(-.12,-.4,.1,.4);c.fillRect(.02,-.4,.1,.4)}],
+[828,'The tallest tower',c=>{for(const [w,h] of [[.3,.32],[.22,.55],[.14,.78],[.05,1]])c.fillRect(-w/2,-h,w,h)}],
+[11000,'A plane, cruising',c=>{c.save();c.translate(0,-1);c.beginPath();c.ellipse(0,0,.2,.026,0,0,7);c.fill();c.beginPath();c.moveTo(-.02,0);c.lineTo(-.11,.1);c.lineTo(-.05,.1);c.lineTo(.07,0);c.fill();c.beginPath();c.moveTo(-.19,0);c.lineTo(-.22,-.07);c.lineTo(-.18,-.07);c.lineTo(-.13,0);c.fill();c.restore()}],
+[384400000,'The Moon',c=>{c.save();c.beginPath();c.arc(0,-1,.11,0,7);c.fillStyle='#e9e4d6';c.fill();c.fillStyle='#cfc8b6';for(const [x,y,r] of [[-.04,-1.03,.026],[.035,-.98,.034],[-.02,-.94,.016]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.restore()}]];
+F.canvas('#c',(c,t,W,H)=>{const n=folds(t),h=height(n),base=950,X=1180,show=E.out(clamp((t-A+.3)/.6)),night=E.inOut(clamp((n-27)/10));
+ c.fillStyle=F.blend('#f5f1e8','#121a2b',night);c.fillRect(0,0,W,H);if(night>.05){const r=F.rng(3);c.fillStyle=`rgba(255,255,255,${night*.7})`;for(let i=0;i<130;i++)c.fillRect(r()*W,r()*base,2+r()*2,2+r()*2)}
+ const px=600*Math.min(1,.25+n/5)/h; // pixels per metre: the stack keeps its size, the world shrinks round it
+ c.globalAlpha=show;for(const [size,name,draw] of REF){const k=size*px;if(k<26||k>4200)continue;const a=clamp((k-26)/70)*clamp((4200-k)/2600),near=clamp((1500-k)/600);c.save();c.globalAlpha=show*a*(.18+.82*near);c.translate(1560,base);c.save();c.scale(k,k);c.fillStyle=c.strokeStyle=F.blend('#8d97a5','#7f8db0',night);draw(c);c.restore();c.globalAlpha=show*a*near;c.fillStyle=F.blend('#5b6675','#c3cbe0',night);c.font='600 34px OMDisplay';c.textAlign='center';c.fillText(name,0,k>780?52:Math.min(52,52));c.restore()}
+ const hh=Math.max(4,h*px);c.fillStyle=R;c.beginPath();c.roundRect(X-85,base-hh,170,hh,Math.min(8,hh/2));c.fill();c.fillStyle='#ffffff30';const f=n%1;for(let y=0;y<hh;y+=hh/18)c.fillRect(X-85,base-y-hh/18*f,170,3);
+ c.fillStyle=F.blend('#1c2430','#c3cbe0',night);c.fillRect(960,base,860,5);c.globalAlpha=1;
+ F.$('#n').textContent=Math.round(n);F.$('#h').textContent=nice(height(Math.round(n)));const ink=F.blend('#1c2430','#f5f1e8',night);F.$('#n').style.color=ink;F.$('#nl').style.color=F.blend('#5b6675','#aab4cc',night)});
+F.each(F.split('#t','words'),.15,.06,.6,{y:[70,0],o:[0,1],blur:[14,0]}).to('#t',A-.45,.35,{y:-80,o:0,blur:14},'in');
+F.to('#ui',A-.1,.6,{o:[0,1],x:[-60,0]});
+for(const [at,v,d] of stops.slice(1))F.cue(at-d*.6,'whoosh-soft',.5,.8+v/60).cue(at,'thud',.55).cue(at+.02,'ding',.25,.8+v/70);
+F.to('#ui',B-.1,.4,{o:0,x:-60},'in').to('#c',B-.1,.7,{o:[1,.25],s:[1,1.06]},'inOut').each(F.split('#e','words'),B+.15,.07,.6,{y:[90,0],o:[0,1],blur:[16,0]}).cue(B+.1,'boom',.6).cue(B+.4,'shimmer',.4);F.stage.style.background='#121a2b';
+</script>
