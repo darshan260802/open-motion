@@ -2,9 +2,9 @@
 
 These are looks, not jobs: any of them can carry an explainer, a greeting, a chart or an ad. For the job, see `kinds.md`.
 
-44 looks. Each gives the ground, the hero, how it moves, how it changes scene, and the sound. Numbers are starting points at 1080 px on the short side. **T:** the template to start from.
+50 looks. Each gives the ground, the hero, how it moves, how it changes scene, and the sound. Numbers are starting points at 1080 px on the short side. **T:** the template to start from.
 
-Find by need: product UI → 1–12 · phone and app → 13–18 · type only → 19–26 · 3D and objects → 27–34 · collage and film → 35–40 · captions → 41–44.
+Find by need: product UI → 1–12 · phone and app → 13–18 · type only → 19–26 · 3D and objects → 27–34 · collage and film → 35–40 · captions → 41–44 · light → 45–50.
 
 ## Interface
 
@@ -67,6 +67,17 @@ Find by need: product UI → 1–12 · phone and app → 13–18 · type only �
 42. **Box** T: captions, `STYLE='box'`. The key word in a white rounded box with dark type.
 43. **Editorial** T: captions, `STYLE='serif'`. Key word in italic serif, 25 % larger. For property, fashion, food.
 44. **On the subject** Words sit at the speaker's shoulder, not at the bottom: place each group by hand, big nouns behind a cut-out of the speaker if there is one. Keep out of the top 220 px and bottom 380 px of a reel, where the app's own buttons are.
+
+## Light (3D stage, see light.md)
+
+**T:** light-show for all of these.
+
+45. **Ember** T: light-show. A deep blue room, a sleeping word in blue-grey. A small warm lamp hops from letter to letter; each squashes, tilts, turns to face us and takes the lamp's colour. The last hop throws the lamp at the camera, and it carries the cut.
+46. **Canyon of screens** T: light-show. Chase a lamp between two rows of tall screens (chat, map, chart, photo). They swing and light up as it passes. Lens 44 → 62°, camera leans into the turns. Lay out twice as many screens as you think: running out reads as a mistake.
+47. **Prism wipe** T: light-show. White world, black word. A slab of glass falls through the frame in 1.4 s (`wipeA: -94`, `wipeY` with the slab's centre); inside it the letters stretch and break into colours, behind it the world has another colour and another word.
+48. **Backlit block** Solid condensed capitals drop in on the beat. A sun moves behind them, and their shadows swing across the floor towards the viewer. One hot colour.
+49. **Four lights and a name** Black. Four small coloured lamps circle, and the name is only ever seen by their light. A white one comes up last. For endings.
+50. **Lit windows** A dark facade of small panels, each its own lamp. They come on at random like a street in the evening, then some go dark, and those left on spell the word. Camera drifts up along the wall.
 
 ## Making a new one
 

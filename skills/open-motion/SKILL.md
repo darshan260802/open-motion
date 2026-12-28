@@ -1,6 +1,6 @@
 ---
 name: open-motion
-description: Makes any kind of motion graphics as real code and renders it on the user's own computer to MP4, GIF or transparent video, up to 4K 60 fps, with voice-over, music and sound. Use for any animation or motion video - explainers, data and chart films, kinetic type, logo stings, intros, lower thirds, seamless loops, stickers, maths and science, tutorials, greetings and invitations, characters, title sequences, abstract visuals, UI animation, captions over footage, reels, ads and product launches. Use it whenever someone asks to animate something, make a video, motion graphic, GIF or loop, or "a video in X style", even if they never say "motion graphics". Not for trimming footage or AI-generated video.
+description: Makes any kind of motion graphics as real code and renders it on the user's own computer to MP4, GIF or transparent video, up to 4K 60 fps, with voice-over, music and sound. Use for any animation or motion video - explainers, data and chart films, kinetic type, logo stings, intros, lower thirds, cinematic 3D light and glass titles, seamless loops, stickers, maths and science, tutorials, greetings and invitations, characters, title sequences, abstract visuals, UI animation, captions over footage, reels, ads and product launches. Use it whenever someone asks to animate something, make a video, motion graphic, GIF or loop, or "a video in X style", even if they never say "motion graphics". Not for trimming footage or AI-generated video.
 license: MIT
 ---
 
@@ -16,12 +16,14 @@ Needs Node 18+, Google Chrome (or Edge/Chromium) and ffmpeg. Check first: `node 
 
 1. **Brief.** Work out the kind of piece with `references/kinds.md`: an explainer, a loop, a logo sting and an ad need different shapes. You need: what it should say or do, where it runs (9:16, 16:9, 4:5, 1:1), length, whether someone should speak, and any real logo, screenshot or colour. Guess what is not given and say what you guessed. Ask only if you cannot tell what it is about.
 2. **Look.** Pick one style from `references/styles.md`. If the user names a style or shows a reference, find the nearest recipe and match its *mechanics* (palette logic, camera, easing, transition device). Mixing two styles usually reads as none. If the subject suggests a look of its own, invent one with the eight questions at the end of that file.
-3. **Script and storyboard.** Offer a voice-over for explainers, lessons and product films; many people expect one and only notice when it is missing. Loops, stickers and stings do not need one. With a voice, read `references/voice.md` and record it before you animate. Write a beat table before any code: time, what is on screen, what moves, what is heard. One idea per scene. For a film over 10 s, show it to the user and wait for a yes, because it is much cheaper to change here.
+3. **Script and storyboard.** Offer a voice-over for explainers, lessons and product films; many people expect one and only notice when it is missing. Loops, stickers and stings do not need one. For anything meant to impress, read `references/direction.md` first: it decides the actor, the verb of each scene and what carries each cut. With a voice, read `references/voice.md` and record it before you animate. Write a beat table before any code: time, what is on screen, what moves, what is heard. One idea per scene. For a film over 10 s, show it to the user and wait for a yes, because it is much cheaper to change here.
 4. **Build.** Copy the closest template from `templates/` into a project folder next to a copy of `assets/`, so the relative paths hold: `my-film/assets/…` and `my-film/films/film.html`. Then rewrite its content and timing. `references/api.md` lists every kit function.
-5. **Look at it.** `node scripts/render.mjs film.html --sheet 12` and read the picture. Then `--stills 1.2,3.4` at full size for the busiest moments, and always for the middle of each transition. Fix, repeat. Do not send a film you have not looked at.
+5. **Look at it.** `node scripts/render.mjs film.html --sheet 12` and read the picture. Then `--stills 1.2,3.4` at full size for the busiest moments, and always for the middle of each transition. Then answer the review at the end of `references/direction.md` honestly, fix what it finds, and look again. Two rounds at least. Do not send a film you have not looked at.
 6. **Draft, then final.** Render the default 720p draft, send it, take notes in plain words ("at 0:04, too fast"), then `--final` (1080p60) or `--4k`. Final uses 8 samples a frame, so it takes about 16 times as long as a draft: tell the user the estimate the renderer prints.
 
-Templates (all run as they are): `scale-story` 16:9 explainer, `seamless-loop` 1:1 transparent, `type-hit` 16:9, `ui-click` 4:5, `focus-blur` 16:9, `silk-phone` 9:16, `liquid-lens` 9:16, `voxel-swarm` 9:16, `captions` 9:16 over footage. Opening one in Chrome plays it live, with a scrubber.
+For depth, lamps, solid type, light shafts and prism glass use the 3D stage in `assets/light.js` (`references/light.md`). Reach for it whenever the user wants something cinematic, premium, wow, 3D or "like that reel"; flat layers cannot get there.
+
+Templates (all run as they are): `light-show` 16:9 3D light, `scale-story` 16:9 explainer, `seamless-loop` 1:1 transparent, `type-hit` 16:9, `ui-click` 4:5, `focus-blur` 16:9, `silk-phone` 9:16, `liquid-lens` 9:16, `voxel-swarm` 9:16, `captions` 9:16 over footage. Opening one in Chrome plays it live, with a scrubber.
 
 ## Formats
 
@@ -54,7 +56,7 @@ These matter more than the style, and hold for every kind of piece. When somethi
 
 ## Sound
 
-`F.cue(time, 'whoosh', gain, pitch, pan)` and `F.music({mood, drop})`. Every sound is synthesised, so films carry no sample licences. About one cue per visible contact is right; quiet ones at .3–.5, one or two loud ones per film. The user's own track replaces the bed with `--music song.mp3`.
+`F.cue(time, 'whoosh', gain, pitch, pan)` and `F.music({mood, sections})`, where sections follow the film: `[[0,'hold'],[4,'groove'],[8,'full'],[12,'hush'],[13,'end']]`. Every sound is synthesised, so films carry no sample licences. About one cue per visible contact is right; quiet ones at .3–.5, one or two loud ones per film. The user's own track replaces the bed with `--music song.mp3`.
 
 ## Voice
 

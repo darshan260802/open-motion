@@ -10,7 +10,7 @@ Every frame is drawn by code, not by a video model. Type stays sharp, numbers st
 
 Explainers · chart and data films · maths and science · tutorials · kinetic type · logo stings · intros and lower thirds · seamless loops · stickers and GIFs · website animations · birthday, wedding and festival greetings · characters and stories · title sequences · abstract visuals · captions over your footage · reels · ads · product launches
 
-If you can describe it and it can be drawn, ask for it. The 9 templates and 44 styles are starting points, not limits.
+If you can describe it and it can be drawn, ask for it. The 10 templates and 50 styles are starting points, not limits.
 
 > Explain how vaccines are kept cold on the way to a village, 40 seconds, with a calm narrator.
 
@@ -19,6 +19,8 @@ If you can describe it and it can be drawn, ask for it. The 9 templates and 44 s
 > Turn this CSV into a 20 second bar race.
 
 > A Diwali greeting from the Shah family, vertical, warm, with diyas lighting up one by one.
+
+> A cinematic title: an ember bounces along the letters of my product's name and wakes them one by one.
 
 > Animate my logo.svg. Three seconds, one satisfying click at the end.
 
@@ -112,9 +114,10 @@ node scripts/render.mjs --check
 
 - **Formats:** MP4, looping GIF, and transparent WebM and ProRes MOV. Drafts at 720p, finals up to 4K at 60 fps with true motion blur. Any shape: 16:9, 9:16, 1:1, 4:5.
 - **Voice:** natural speech with several speakers, pauses and name pronunciation, made on your computer. Your own recording works too.
-- **Sound:** 27 effects and 4 music moods, made by code, so there are no samples to license.
+- **3D light:** solid type, lamps, reflections, light shafts, prism glass and depth of field, on a small WebGL stage.
+- **Sound:** 27 effects and music that follows your film's structure, made by code, so there are no samples to license.
 - **Kit:** tracks and springs, camera, type, charts, counters, cursor, silk and aurora shaders, glass that really bends light, voxels.
-- **Guides:** a page on every kind of motion, 44 styles, and the craft rules that make work look finished.
+- **Guides:** a page on every kind of motion, 50 styles, a direction guide, and the craft rules that make work look finished.
 
 ## Use it without an agent
 

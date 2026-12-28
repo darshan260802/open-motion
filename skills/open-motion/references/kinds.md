@@ -18,7 +18,7 @@ Find the job first, then the style. Each entry says what the piece is for, its u
 
 ## To name things
 
-- **Logo sting.** 2–5 s. Break the logo into the shapes it is made of; they arrive, meet, lock on the loudest sound. Hold for 1 s. Use the real file as SVG and never redraw it from memory. Export with a clear background too.
+- **Logo sting.** **T:** light-show, last scene. 2–5 s. Break the logo into the shapes it is made of; they arrive, meet, lock on the loudest sound. Hold for 1 s. Use the real file as SVG and never redraw it from memory. Export with a clear background too.
 - **Intro, outro, lower third, end card.** Transparent `.mov` for an editor. In .4 s, hold still, out .3 s. Keep the middle static so editors can stretch it.
 - **Title sequence.** One material, one idea about it, and type that lives in the same light. Slower than you think.
 
@@ -41,7 +41,7 @@ Find the job first, then the style. Each entry says what the piece is for, its u
 
 ## To persuade
 
-- **Launch film, app promo, ad.** The mess, the one move, the result, the name. 10–40 s. **T:** ui-click, focus-blur, silk-phone, liquid-lens, voxel-swarm.
+- **Launch film, app promo, ad.** The mess, the one move, the result, the name. 10–40 s. **T:** light-show, ui-click, focus-blur, silk-phone, liquid-lens, voxel-swarm.
 - **Reel or short.** 9:16. Something moving in the first half second, and the promise in words by second two. A change every 1–2 s. Keep out of the top 220 px and bottom 380 px.
 - **Presentation backdrop, event opener, digital sign.** Read from ten metres: five words, huge. No sound needed.
 - **Case study, pitch, recap.** Use real screenshots and real numbers, with the camera moving through them.

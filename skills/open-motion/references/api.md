@@ -52,12 +52,13 @@ Fonts: `OMDisplay` (default), `.serif`, `.poster`, `.mono`. Add your own with `@
 - `F.lens(q, {size, power, rim, blur})` bends what is behind a round element. It must sit on top in the same stacking context; do not put it inside an element that has a filter or opacity. Resize it with `s`.
 - `F.pixels(rows, {char: '#hex'}, depth)` makes a cube list, `F.swarm(A, B, p, {spread, stagger, spin})` flies one into another, `F.voxels(canvas, t => cubes, t => ({yaw, pitch, zoom, x, y}))` draws. Sort both shapes the same way so the streams read. Up to about 900 cubes.
 - `.phone > .screen` a neutral phone; size with `--pw`.
+- Lamps, solid type, reflections, light shafts, prism glass: `assets/light.js`, see light.md.
 - Real 3D models: put three.js in `assets/`, render in `F.draw(t => renderer.render(scene, camera))` with `preserveDrawingBuffer: true`, and set every pose from `t`.
 
 ## Sounds
 `click tap toggle tick key pop bubble drop whoosh whoosh-soft whoosh-deep swipe hit thud boom sub riser reverse shimmer chime ding success error glitch paper shutter blocks`
 
-All 27 are listed. `riser` peaks 1.5 s after its cue; `whoosh` about .3 s after, so cue it .3 s before the contact. Moods: `calm pulse bright dark`; `drop` is when drums and bass come in; `gain` .5–.8 under many effects.
+All 27 are listed. `riser` peaks 1.5 s after its cue; `whoosh` about .3 s after, so cue it .3 s before the contact. Moods: `calm pulse bright dark epic`. `sections` is the score's shape, `[[seconds, part], …]`: `hold` (a clock and a low note), `lift` (chords and bells), `groove` and `full` (drums and bass), `hush` (steps back), `end` (a last chord). Drum rolls into louder parts and the hits on them come by themselves. `gain` .5–.8 under many effects.
 
 ## Renderer
 `node scripts/render.mjs film.html -o out.mp4` (or `.gif`, `.webm`, `.mov`) with `--draft` (default) `--final` `--4k` `--size` `--fps` `--blur` `--shutter` `--stills` `--sheet` `--from --to` `--music` `--voice` `--mute` `--over` `--workers`. `CHROME_PATH`, `FFMPEG_PATH` and `CHROME_ARGS` (for example `--no-sandbox` when running as root in a container) are read from the environment.

@@ -39,25 +39,47 @@ export const SFX = {
 };
 
 const midi = n => 440 * 2 ** ((n - 69) / 12);
-const MOODS = { // chords as midi notes, one per bar
-  calm: { ch: [[57, 60, 64, 71], [53, 57, 60, 67], [48, 55, 64, 67], [55, 59, 62, 69]], kick: 0, hat: 0, arp: .5, cut: 900 },
-  pulse: { ch: [[57, 60, 64, 67], [57, 60, 65, 69], [55, 59, 62, 67], [52, 59, 62, 67]], kick: 1, hat: .6, arp: .7, cut: 1300 },
-  bright: { ch: [[48, 55, 64, 71], [53, 57, 64, 69], [57, 60, 64, 67], [55, 59, 62, 69]], kick: 1, hat: .8, arp: 1, cut: 1900 },
-  dark: { ch: [[45, 52, 57, 60], [45, 52, 56, 59], [41, 48, 57, 60], [40, 47, 56, 59]], kick: .8, hat: .3, arp: .35, cut: 700 },
+const MOODS = { // four chords as midi notes, one per bar
+  calm: { ch: [[57, 60, 64, 71], [53, 57, 60, 67], [48, 55, 64, 67], [55, 59, 62, 69]], cut: 900, drums: 0 },
+  pulse: { ch: [[57, 60, 64, 67], [53, 57, 60, 69], [48, 55, 60, 67], [55, 59, 62, 67]], cut: 1300, drums: 1 },
+  bright: { ch: [[48, 55, 64, 71], [53, 57, 64, 69], [57, 60, 64, 67], [55, 59, 62, 69]], cut: 1900, drums: 1 },
+  dark: { ch: [[45, 52, 57, 60], [45, 52, 56, 59], [41, 48, 57, 60], [40, 47, 56, 59]], cut: 700, drums: .85 },
+  epic: { ch: [[50, 57, 62, 65], [46, 53, 58, 65], [41, 53, 57, 60], [48, 55, 60, 64]], cut: 1500, drums: 1 },
 };
-function bed(D, { mood = 'calm', bpm = 100, gain = 1, drop = 0, end } = {}) {
-  const M = MOODS[mood] || MOODS.calm, n = Math.ceil(D * SR), L = new Float32Array(n), R = new Float32Array(n), beat = 60 / bpm, bar = beat * 4, stop = end ?? D;
-  const put = (at, buf, g, pan = 0) => { const s = Math.round(at * SR); for (let i = 0; i < buf.length && s + i < n; i++) { if (s + i < 0) continue; L[s + i] += buf[i] * g * (1 - Math.max(0, pan)); R[s + i] += buf[i] * g * (1 + Math.min(0, pan)); } };
-  const kick = tone(150, 44, 28, .34, 11)(1), hat = noiseHit(.06, 8200, 1.2, 75, 'h')(1), clap = noiseHit(.16, 1700, 1, 26)(1), duck = t => M.kick && t >= drop ? .45 + .55 * Math.min(1, (t % beat) / (beat * .7)) : 1;
-  for (let b = 0; b * bar < stop; b++) {
-    const ch = M.ch[b % 4], t0 = b * bar, len = bar + .5;
-    ch.forEach((note, v) => { const f = midi(note), lp = [svf(M.cut, .8, 'l'), svf(M.cut, .8, 'l')]; for (const s of [0, 1]) { const det = 1 + (s ? 1 : -1) * .0032, saw = x => 2 * (x % 1) - 1; put(t0, make(len, t => lp[s](saw(f * det * t + v * .27) + saw(f / det * t + .4), t) * Math.min(1, t / .25) * Math.min(1, (len - t) / .5) * duck(t0 + t)), .045, s ? .8 : -.8); } });
-    put(t0, make(bar, t => Math.sin(TAU * midi(ch[0] - 12) * t) * Math.min(1, t / .02, (bar - t) / .05) * duck(t0 + t)), t0 >= drop ? .17 : .07);
-    for (let s = 0; s < 8; s++) { const at = t0 + s * beat / 2; if (at >= stop) break; const nt = ch[[0, 2, 3, 1, 2, 3, 1, 2][s]] + 12; if (M.arp) for (const [e, g] of [[0, 1], [beat * .75, .35], [beat * 1.5, .14]]) put(at + e, bell(midi(nt), .5, 9, [[1, 1], [2, .25], [3, .08]])(1), .13 * M.arp * g, (s % 2 ? .5 : -.5) * (e ? -1 : 1));
-      if (M.hat && at >= drop && s % 2) put(at, hat, .07 * M.hat, .2); }
-    for (let s = 0; s < 4; s++) { const at = t0 + s * beat; if (at >= stop || at < drop - .001) continue; if (M.kick) put(at, kick, .42 * M.kick); if (M.kick && s % 2) put(at, clap, .1 * M.kick); }
-  }
-  for (let i = 0; i < n; i++) { const t = i / SR, g = gain * Math.min(1, t / .15) * Math.max(0, Math.min(1, (D - t) / .9)); L[i] *= g; R[i] *= g; }
+const LEVEL = { hold: 0, lift: 1, hush: 1, groove: 2, full: 3, end: 4 };
+/* sections: [[seconds, 'hold' | 'lift' | 'groove' | 'full' | 'hush' | 'end'], ...] so the score follows the film.
+   hold: a clock and a low note. lift: chords and bells. groove, full: drums and bass. hush: everything steps back. end: one last chord. */
+function bed(D, { mood = 'calm', bpm = 100, gain = 1, drop, sections } = {}) {
+  const M = MOODS[mood] || MOODS.calm, n = Math.ceil(D * SR), beat = 60 / bpm, bar = beat * 4, bus = () => [new Float32Array(n), new Float32Array(n)], pad = bus(), key = bus(), low = bus(), drum = bus(), lead = bus();
+  const S = (sections || (M.drums ? drop ? [[0, 'lift'], [drop, 'groove']] : [[0, 'groove']] : [[0, 'lift']])).map(([t, l]) => ({ t, l: LEVEL[l] ?? 2, name: l })), r = rng(17);
+  const put = (b, at, x, g, pan = 0) => { const s = Math.round(at * SR), a = g * Math.sqrt((1 - pan) / 2) * 1.414, c = g * Math.sqrt((1 + pan) / 2) * 1.414; for (let i = Math.max(0, -s); i < x.length && s + i < n; i++) { b[0][s + i] += x[i] * a; b[1][s + i] += x[i] * c; } };
+  const env = (t, d, a, z) => Math.min(1, t / a, Math.max(0, (d - t) / z)), saw = x => 2 * (x - Math.floor(x)) - 1;
+  const chord = (at, ch, d, cut, g) => { for (const m of ch) for (const side of [-1, 1]) { const f = midi(m), f1 = svf(cut, .75, 'l'), ph = [r(), r(), r()], det = [3, 8, 13].map(c => f * 2 ** (side * c / 1200)); put(pad, at, make(d, t => f1((saw(det[0] * t + ph[0]) + saw(det[1] * t + ph[1]) + saw(det[2] * t + ph[2])) / 3, t) * env(t, d, .3, .6)), g, side * .8); } };
+  const PC = {}, pluck = m => PC[m] ||= make(.5, t => { let s = 0; for (let k = 1; k < 6; k++) s += Math.sin(TAU * midi(m) * k * t) * Math.exp(-t * (7 + k * 3)) / k ** 1.25; return s * Math.min(1, t / .002) * .5; });
+  const BC = {}, bellN = m => BC[m] ||= make(2, t => (Math.sin(TAU * midi(m) * t) * ex(t, 2.2) + .4 * Math.sin(TAU * midi(m) * 2 * t) * ex(t, 3.6) + .15 * Math.sin(TAU * midi(m) * 3.01 * t) * ex(t, 7)) * Math.min(1, t / .003) * .5);
+  const bass = (m, d) => { const f = midi(m), l = svf(420, .8, 'l'); return make(d, t => Math.tanh((Math.sin(TAU * f * t) + .4 * l(saw(f * t) + saw(f * 1.004 * t), t)) * 1.2) * env(t, d, .006, .05)); };
+  const kick = make(.4, t => Math.tanh(1.6 * Math.sin(TAU * (46 * t + 119 * (1 - Math.exp(-t * 34)) / 34)) * ex(t, 8.5))), cf = svf(1900, .9, 'b'), clap = make(.22, t => cf(r(), t) * (ex(t, 26) + (t > .01 ? ex(t - .01, 60) : 0)) * .9), hf = svf(9500, 1, 'h'), hat = make(.12, t => hf(r(), t) * ex(t, 42)), hf2 = svf(9500, 1, 'h'), tickS = make(.05, t => hf2(r(), t) * ex(t, 120)), sub = make(2.6, t => Math.sin(TAU * (33 * t + 60 * (1 - Math.exp(-t * 8)) / 8)) * ex(t, 1.7));
+  const roll = (at, d, g) => { const k = Math.round(d / (beat / 8)); for (let i = 0; i < k; i++) { const f = svf(2200, 1, 'h'); put(drum, at + i * beat / 8, make(.07, t => f(r(), t) * ex(t, 50)), .02 + g * (i / k) ** 2); } };
+  const kicks = [], arp = [0, 2, 3, 1, 2, 3, 1, 2];
+  S.forEach((s, si) => {
+    const end = S[si + 1]?.t ?? D, len = end - s.t, up = S[si + 1] && S[si + 1].l > s.l && S[si + 1].l < 4; if (up && len > beat * 3) roll(end - beat * 3, beat * 3, .13);
+    if (si && s.l >= 2) put(low, s.t, sub, .42);
+    if (s.l === 4) { const c = M.ch[mood === 'epic' ? 0 : 2]; put(low, s.t, sub, .5); put(drum, s.t, kick, .6); chord(s.t, [c[0] - 12, ...c, c[1] + 12], Math.max(1, D - s.t), M.cut * 1.5, .075); [0, 1, 2, 3].forEach(i => put(lead, s.t + i * beat / 4, bellN(c[i] + 24), .2, .5 * (-1) ** i)); put(lead, s.t + beat * 3, bellN(c[2] + 24), .12, -.3); return; }
+    for (let b = 0; b * bar < len - .01; b++) { const a = s.t + b * bar, ch = M.ch[b % 4], d = Math.min(bar, end - a), root = ch[0] - (ch[0] > 50 ? 24 : 12) + (ch[0] - 24 < 28 && ch[0] > 50 ? 12 : 0), open = s.l === 0 ? .4 : s.name === 'hush' ? .6 : .85 + .2 * s.l;
+      chord(a, s.l === 0 ? [ch[0] - 12, ch[1]] : ch, d + (s.l > 1 ? .3 : .5), M.cut * open, s.l === 0 ? .06 : .062);
+      for (let q = 0; q * beat < d - .01; q++) { const at = a + q * beat, left = end - at;
+        if (s.l === 0) for (let i = 0; i < 4; i++) put(drum, at + i * beat / 4, tickS, .05 + .1 * ((at - s.t) / len) ** 2, .5 * (-1) ** i);
+        if (s.l > 0) for (let i = 0; i < 4; i++) { if (s.l === 1 && i % 2) continue; const m = ch[arp[(q * 4 + i) % 8]] + 12 * (1 + (s.l === 3 && q > 1 ? 1 : 0)); put(key, at + i * beat / 4, pluck(m), (i % 2 ? .07 : .125), .45 * (-1) ** i); put(key, at + (i + 3) * beat / 4, pluck(m), .035, -.6 * (-1) ** i); }
+        if (s.l === 1 && s.name !== 'hush' && q % 2 === 0) put(lead, at, bellN(ch[(q / 2 + b) % 2 ? 3 : 2] + 12), .14, .3 * (-1) ** (b + q / 2));
+        if (s.l > 1 && M.drums) { put(drum, at, kick, .56 * M.drums); kicks.push(at); if (q % 2) put(drum, at, clap, .27 * M.drums, .05); if (left > beat / 2) put(drum, at + beat / 2, hat, .15 * M.drums, .2); if (s.l > 2) for (const e of [.25, .75]) put(drum, at + e * beat, tickS, .07, -.4); }
+        if (s.l > 1) { put(low, at, bass(root, beat * .8), .3); if (q % 2 === 0 && left > beat * .75) put(low, at + beat * .75, bass(root + 12, beat * .22), .22); }
+        if (s.l > 2) { const mel = [3, null, 2, 3, null, 1, 2, null][(b * 4 + q) % 8]; if (mel !== null) put(lead, at + (q % 2 ? beat / 2 : 0), bellN(ch[mel] + 24), .15, .15); } } } });
+  const duck = new Float32Array(n).fill(1), dl = Math.round(beat * .72 * SR); for (const k of kicks) { const a = Math.round(k * SR); for (let i = 0; i < dl && a + i < n; i++) duck[a + i] = Math.min(duck[a + i], .4 + .6 * (i / dl) ** .8); }
+  // a hall: eight combs and two allpasses a side
+  const L = new Float32Array(n), R = new Float32Array(n); [L, R].forEach((out, c) => { const send = new Float32Array(n); for (let i = 0; i < n; i++) send[i] = pad[c][i] * .3 + key[c][i] * .55 + lead[c][i] * .9 + drum[c][i] * .06; const hp = svf(220, .7, 'h'); for (let i = 0; i < n; i++) send[i] = hp(send[i], 0); let wet = new Float32Array(n);
+    for (const d0 of [1557, 1617, 1491, 1422, 1277, 1356, 1188, 1116]) { const d = Math.round(d0 * SR / 44100) + c * 25, buf = new Float32Array(d); let p = 0, lp = 0; for (let i = 0; i < n; i++) { const y = buf[p]; lp = y * .72 + lp * .28; buf[p] = send[i] + lp * .86; if (++p === d) p = 0; wet[i] += y * .12; } }
+    for (const d0 of [556, 225]) { const d = d0 + c * 23, buf = new Float32Array(d); let p = 0; for (let i = 0; i < n; i++) { const y = buf[p], x = wet[i]; buf[p] = x + y * .5; wet[i] = y - x * .5; if (++p === d) p = 0; } }
+    for (let i = 0; i < n; i++) { const t = i / SR; out[i] = ((pad[c][i] * 1.25 + key[c][i] + lead[c][i]) * duck[i] + low[c][i] * (.45 + .55 * duck[i]) + drum[c][i] + wet[i] * .5) * gain * Math.min(1, t / .05) * Math.max(0, Math.min(1, (D - t) / .9)); } });
   return [L, R];
 }
 export function mix({ dur, cues = [], music = null }) {

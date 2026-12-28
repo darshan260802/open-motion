@@ -185,7 +185,7 @@ async function main() {
     // the music steps back while someone speaks, and returns in the pauses
     if (voiceAt && bedAt) { fl.push(`[a${voiceAt}]apad,asplit=2[vo][key]`, `[a${bedAt}][key]sidechaincompress=threshold=.018:ratio=5:attack=60:release=520:knee=5[bd]`); mixIn.splice(mixIn.indexOf(`[a${voiceAt}]`), 1, '[vo]'); mixIn.splice(mixIn.indexOf(`[a${bedAt}]`), 1, '[bd]'); }
     if (o.over && !o.mute) { const r = spawnSync(FFMPEG, ['-hide_banner', '-i', resolve(o.over)]); if (/Audio:/.test(r.stderr.toString())) add(resolve(o.over), from ? `atrim=start=${from},asetpts=PTS-STARTPTS,` : ''); }
-    const aud = mixIn.length ? ['-filter_complex', fl.join(';') + `;${mixIn.join('')}amix=inputs=${mixIn.length}:normalize=0:duration=longest,apad,alimiter=limit=.94:level=0[a]`, '-map', '0:v', '-map', '[a]', ...(ext === 'webm' ? ['-c:a', 'libopus', '-b:a', '160k'] : ext === 'mov' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '256k'])] : ['-map', '0:v'];
+    const aud = mixIn.length ? ['-filter_complex', fl.join(';') + `;${mixIn.join('')}amix=inputs=${mixIn.length}:normalize=0:duration=longest,apad,alimiter=limit=.8:level=0[a]`, '-map', '0:v', '-map', '[a]', ...(ext === 'webm' ? ['-c:a', 'libopus', '-b:a', '160k'] : ext === 'mov' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '256k'])] : ['-map', '0:v'];
     await ff([...inp, ...aud, '-c:v', 'copy', '-t', String(D), ...(ext === 'webm' ? [] : ['-movflags', '+faststart']), part]).done;
     renameSync(part, out); rmSync(tmp, { recursive: true, force: true });
     console.log(`✓ ${out}\n  ${W}×${H}, ${fps} fps, ${D.toFixed(1)} s, blur ×${blur}, rendered in ${((Date.now() - T0) / 1000).toFixed(0)} s`);

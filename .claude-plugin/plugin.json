@@ -1,7 +1,7 @@
 {
   "name": "open-motion",
   "displayName": "open-motion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Any kind of motion graphics from a prompt: explainers, charts, kinetic type, logo stings, loops, greetings, captions, ads. Written as code, rendered to MP4, GIF or transparent video on your own computer, with voice and sound.",
   "author": {
     "name": "Darshan Patel",
